@@ -1,3 +1,5 @@
 .env
 __pycache__/
-logs/
+logs/*
+!logs/decisions.jsonl
+!logs/state.json
