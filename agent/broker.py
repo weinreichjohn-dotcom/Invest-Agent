@@ -42,6 +42,8 @@ class Broker:
         return {s: df.xs(s, level="symbol")["close"] for s in symbols if s in df.index.get_level_values("symbol")}
 
     def submit(self, o: Order):
+        if o.close:
+            return self.trading.close_position(o.symbol)
         return self.trading.submit_order(MarketOrderRequest(
             symbol=o.symbol, notional=o.notional,
             side=OrderSide.BUY if o.side == "buy" else OrderSide.SELL,

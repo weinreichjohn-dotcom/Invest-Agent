@@ -11,6 +11,7 @@ class Order:
     symbol: str
     side: str          # "buy" | "sell"
     notional: float    # beløb i USD
+    close: bool = False  # luk hele positionen (undgår afrundingsfejl ved fuldt exit)
 
 
 @dataclass
@@ -69,7 +70,11 @@ class RiskManager:
                     continue
                 exposure += val
             else:
-                val = min(val, acct.positions.get(o.symbol, 0.0))
+                held = acct.positions.get(o.symbol, 0.0)
+                val = min(val, held)
                 exposure -= val
+                if held > 0 and val >= held * 0.995:  # i praksis hele positionen
+                    approved.append(Order(o.symbol, "sell", round(held, 2), close=True))
+                    continue
             approved.append(Order(o.symbol, o.side, round(val, 2)))
         return approved, notes

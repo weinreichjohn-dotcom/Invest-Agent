@@ -37,3 +37,13 @@ def test_max_orders():
 def test_cannot_sell_more_than_held():
     ok, _ = rm.filter([Order("SPY", "sell", 900)], snap(pos={"SPY": 300}))
     assert ok[0].notional == 300
+
+
+def test_full_exit_uses_close():
+    ok, _ = rm.filter([Order("QQQ", "sell", 2000.9)], snap(pos={"QQQ": 2000.0}))
+    assert ok[0].close and ok[0].notional == 2000.0
+
+
+def test_partial_sell_not_close():
+    ok, _ = rm.filter([Order("QQQ", "sell", 500)], snap(pos={"QQQ": 2000.0}))
+    assert not ok[0].close

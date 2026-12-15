@@ -59,10 +59,20 @@ def run(dry_run: bool = False):
               "risk_notes": notes, "dry_run": dry_run})
     for n in notes:
         print("RISK:", n)
+    results = []
     for o in approved:
-        print(("[DRY] " if dry_run else "") + f"{o.side.upper()} {o.symbol} ${o.notional}")
-        if not dry_run:
+        label = "CLOSE" if o.close else o.side.upper()
+        print(("[DRY] " if dry_run else "") + f"{label} {o.symbol} ${o.notional}")
+        if dry_run:
+            continue
+        try:  # én afvist ordre må ikke stoppe resten
             broker.submit(o)
+            results.append({"symbol": o.symbol, "side": o.side, "ok": True})
+        except Exception as e:  # noqa: BLE001
+            print(f"FEJL {o.symbol}: {e}")
+            results.append({"symbol": o.symbol, "side": o.side, "ok": False, "error": str(e)[:300]})
+    if not dry_run:
+        log(cfg, {"event": "submit_results", "results": results})
 
 
 if __name__ == "__main__":
